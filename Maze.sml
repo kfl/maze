@@ -154,9 +154,6 @@ struct
 	in  topLine (2*width);
 	    Array2.appi Array2.RowMajor printCell full
 	end
-
-
-
 end
 
 (*fun doit n m = Mosml.time(fn s => ignore(make n m s)) NONE;

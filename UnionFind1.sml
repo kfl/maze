@@ -44,8 +44,5 @@ in
 	in if n1 > n2 then setRoot n r1 r2
 	   else setRoot n r2 r1
 	end
-	   
-
-
 
 end

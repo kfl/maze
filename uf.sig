@@ -11,7 +11,7 @@ end
     Tarjan's amortised union-find data structure.  This data structure
     implements disjoint sets of elements.
 
-    [set()] constructs a new set.
+    [set()] constructs a new empty set.
 
     [card s] returns the cardinality of s.
 

@@ -1,5 +1,4 @@
 local
-
     infix 9 sub
     val op sub = Array.sub
 
