@@ -27,19 +27,20 @@ struct
     val obs = Array.app (fn n => print(Int.toString n^" "))
     
     local
-	infix <-
-	val ? = Array.sub
+	infix <- ?
+	val op? = Array.sub
 	fun (arr, i) <- v = Array.update(arr, i, v)
-	fun rand n gen = Random.randRange(0, n-1) gen
+	fun rand n gen = Random.range(0, n-1) gen
     in
 	fun permute arr gen =
 	    let fun elem (i, ei) =
-		let val j  = rand i gen
-		    val ej = ?(arr, j)
-		in  (arr, j) <- ei;
-		    ej
-		end
-	    in  Array.modifyi elem (arr, 1, NONE);
+		    let val j  = rand i gen
+			val ej = arr ? j
+		    in  (arr, j) <- ei;
+		        ej
+		    end
+
+	    in  ArraySlice.modifyi elem (ArraySlice.slice(arr, 1, NONE));
 		arr
 	    end
     end
@@ -102,12 +103,13 @@ struct
 		handle e => (print "A\n"; raise e)
 
 	    (* Then, we take the first column *)
-	    val walls = Vector.foldli leftCell walls (column(maze,0), 
-						      0, SOME botRow)
+	    val fstCol = VectorSlice.slice (column(maze,0), 0, SOME botRow)
+	    val walls = VectorSlice.foldli leftCell walls fstCol
 					      
 		handle e => (print "B\n"; raise e)
 	    (* Finally, we take the bottom row *)
-	    val walls = Vector.foldli botCell walls (row(maze,botRow), 1, NONE)
+	    val lastRow = VectorSlice.slice (row(maze,botRow), 1, NONE)
+	    val walls = VectorSlice.foldli botCell walls lastRow
 		handle e => (print "C\n"; raise e)
 	in  Array.fromList walls : wall Array.array
 	end
@@ -115,13 +117,12 @@ struct
 
     (* make : int -> int -> real option -> maze *)
     fun make rows cols seedo =
-	let val gen = Random.rand (seedo,42)(*case seedo of 
+	let val gen = case seedo of 
 	                  NONE      => Random.newgen()
-			| SOME seed => Random.newgenseed seed*) 
+			| SOME seed => Random.newgenseed seed 
 	    val cells = newMaze rows cols
 	    val walls = (*Mosml.time*) (permute (wallArray cells)) gen
 	    val _     = knockDown walls (rows * cols)
-
 	in  cells : maze
 	end
 
@@ -145,7 +146,7 @@ struct
 	      | topLine n = (pUndersc() ; topLine(n-1))
 		
 	    fun printCell (_, col, (_,_,ref walls)) = 
-		(if Simpset.WEST isIn walls then pSpace() else pBar();
+		(if Simpset.WEST isIn walls then pUndersc() else pBar();
 		 if Simpset.SOUTH isIn walls then pSpace() else pUndersc();
 	         if col = width - 1 then pEndline() else ())
 	
