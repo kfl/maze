@@ -49,10 +49,28 @@ fun maketest n =
         val ls1 = Random.rangelist(0,n-1) (n,gen)
 	val ls2 = Random.rangelist(0,n-1) (n,gen)
 	val ls  = ListPair.zip(ls1, ls2)
-	val _   = Mosml.time (conn n) ls
-    in  ()
+	val sets = Mosml.time (conn n) ls
+
+	(* Verify correctness: check that connected pairs are in same set *)
+	fun verify [] = true
+	  | verify ((p,q)::rest) =
+	    let val sp = Vector.sub(sets, p)
+		val sq = Vector.sub(sets, q)
+	    in if equal(sp, sq) then verify rest
+	       else (print ("ERROR: " ^ Int.toString p ^ " and " ^
+			    Int.toString q ^ " should be connected but aren't!\n");
+		     false)
+	    end
+	val correct = verify ls
+    in  if correct then ()
+	else raise Fail "Union-find correctness test failed!"
     end
 
+(* Run the actual test *)
+val _ = print "Running union-find performance test with n=100000...\n"
+val _ = maketest 100000
+val _ = print "Correctness verified: all connected pairs are in the same set.\n"
+val _ = print "Test completed successfully!\n"
 
 (*#[  (ref 2, ref(PTR(ref 10, ref NULL))), 
     (ref 1, ref(PTR(ref 10, ref NULL))), 

@@ -22,6 +22,22 @@ load"Marray2";
     val cmResult = foldl dup [] [(0,1), (1,1), (0,2), (1,2)]
 
     val cmTest = cm = cmResult
+
+    (* Print test results *)
+    val _ = if rmTest then
+                print "RowMajor test: PASSED\n"
+            else
+                print "RowMajor test: FAILED\n"
+
+    val _ = if cmTest then
+                print "ColMajor test: PASSED\n"
+            else
+                print "ColMajor test: FAILED\n"
+
+    val _ = if rmTest andalso cmTest then
+                print "All array2 tests completed successfully!\n"
+            else
+                print "Some array2 tests FAILED!\n"
 (*
 end
 *)
