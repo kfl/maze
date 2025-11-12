@@ -8,7 +8,7 @@ struct
     type wall_id = Simpset.elem
 
     type cell = uf.set * id * walls
-	 
+
     type wall = cell * cell * wall_id
 
     type maze = cell Array2.array
@@ -25,27 +25,28 @@ struct
 
 
     val obs = Array.app (fn n => print(Int.toString n^" "))
-    
+
     local
-	infix <-
-	val ? = Array.sub
+	infix <- ?
+	val op? = Array.sub
 	fun (arr, i) <- v = Array.update(arr, i, v)
-	fun rand n gen = Random.randRange(0, n-1) gen
+	fun rand n gen = Random.range(0, n) gen
     in
 	fun permute arr gen =
 	    let fun elem (i, ei) =
-		let val j  = rand i gen
-		    val ej = ?(arr, j)
-		in  (arr, j) <- ei;
-		    ej
-		end
-	    in  Array.modifyi elem (arr, 1, NONE);
+		    let val j  = rand i gen
+			val ej = arr ? j
+		    in  (arr, j) <- ei;
+		        ej
+		    end
+
+	    in  ArraySlice.modifyi elem (ArraySlice.slice(arr, 1, NONE));
 		arr
 	    end
     end
 
     exception STOP
-    
+
     (* knockDown : wall array -> int -> unit *)
     fun knockDown walls numcells =
 	let fun prWall (wall as (ow, n, wall_id)) =
@@ -60,7 +61,7 @@ struct
 		end
 	in  Array.app prWall walls handle STOP => ()
 	end
-    
+
     (* make a new maze matrix, with all walls standing *)
     fun newMaze rows cols =
 	let fun mkelem coord = (uf.set(), coord, ref Simpset.empty)
@@ -79,21 +80,21 @@ struct
 	    fun leftCell r c = sub(maze, r, c - 1)
 	    fun lowCell  r c = sub(maze, r+1, c)
 
-	    fun sWall row col owner = 
+	    fun sWall row col owner =
 		(owner, lowCell row col, Simpset.SOUTH)
-	    fun wWall row col owner = 
+	    fun wWall row col owner =
 		(owner, leftCell row col, Simpset.WEST)
 
 	    fun inCell (row, col, cell, acc) =
-		sWall row col cell :: wWall row col cell :: acc 
+		sWall row col cell :: wWall row col cell :: acc
 		handle e => (print (Int.toString row^","^
 				    Int.toString col^"\n"); raise e)
 
-	    fun leftCell (row, cell as (_,_,ws), acc) = 
+	    fun leftCell (row, cell as (_,_,ws), acc) =
 		((*ws := Simpset.add(!ws, Simpset.WEST);*)
 		 sWall row 0 cell :: acc)
 
-	    fun botCell (col, cell as (_,_,ws), acc) = 
+	    fun botCell (col, cell as (_,_,ws), acc) =
 		((*ws := Simpset.add(!ws, Simpset.SOUTH);*)
 		 wWall botRow col cell :: acc)
 
@@ -102,12 +103,13 @@ struct
 		handle e => (print "A\n"; raise e)
 
 	    (* Then, we take the first column *)
-	    val walls = Vector.foldli leftCell walls (column(maze,0), 
-						      0, SOME botRow)
-					      
+	    val fstCol = VectorSlice.slice (column(maze,0), 0, SOME botRow)
+	    val walls = VectorSlice.foldli leftCell walls fstCol
+
 		handle e => (print "B\n"; raise e)
 	    (* Finally, we take the bottom row *)
-	    val walls = Vector.foldli botCell walls (row(maze,botRow), 1, NONE)
+	    val lastRow = VectorSlice.slice (row(maze,botRow), 1, NONE)
+	    val walls = VectorSlice.foldli botCell walls lastRow
 		handle e => (print "C\n"; raise e)
 	in  Array.fromList walls : wall Array.array
 	end
@@ -115,13 +117,12 @@ struct
 
     (* make : int -> int -> real option -> maze *)
     fun make rows cols seedo =
-	let val gen = Random.rand (seedo,42)(*case seedo of 
+	let val gen = case seedo of
 	                  NONE      => Random.newgen()
-			| SOME seed => Random.newgenseed seed*) 
+			| SOME seed => Random.newgenseed seed
 	    val cells = newMaze rows cols
 	    val walls = (*Mosml.time*) (permute (wallArray cells)) gen
 	    val _     = knockDown walls (rows * cols)
-
 	in  cells : maze
 	end
 
@@ -143,17 +144,55 @@ struct
 	    val width = Array2.nCols maze
 	    fun topLine 0 = pNewline()
 	      | topLine n = (pUndersc() ; topLine(n-1))
-		
-	    fun printCell (_, col, (_,_,ref walls)) = 
+
+	    fun printCell (_, col, (_,_,ref walls)) =
 		(if Simpset.WEST isIn walls then pSpace() else pBar();
 		 if Simpset.SOUTH isIn walls then pSpace() else pUndersc();
 	         if col = width - 1 then pEndline() else ())
-	
+
 	    val full = {base = maze, row = 0, col = 0,
 			nrows = NONE, ncols = NONE}
 	in  topLine (2*width);
 	    Array2.appi Array2.RowMajor printCell full
 	end
+
+    fun toList m = Array2.fold Array2.RowMajor (op ::) [] m
+
+
+    fun dump m = let infix isIn
+	         val op isIn = Simpset.isIn
+	         val l = toList m
+                 val i2s = Int.toString
+                 fun plist xs = concat ["[", String.concatWith "," xs, "]"]
+
+                 fun w2s walls = plist (List.concat (map (fn (w,s) => if w isIn walls then [s] else [])
+                                                         [(Simpset.NORTH, "North"), (Simpset.SOUTH, "South"),
+                                                          (Simpset.EAST, "East"), (Simpset.WEST, "West")]))
+
+                 fun pelem (_, (x,y),ref walls) = concat ["((", i2s x, ",", i2s y,"), ", w2s walls, ")"]
+
+             in plist (rev(map pelem l))
+             end
+
+    fun dumpHoles m =
+        let infix isIn
+	    val op isIn = Simpset.isIn
+	    val l = toList m
+            val i2s = Int.toString
+            fun plist xs = concat ["[", String.concatWith "," xs, "]"]
+
+
+            fun pelem (_, p as (x,y),ref walls) =
+                List.concat [ if Simpset.WEST isIn walls then [(p,"West")] else []
+                            , if Simpset.SOUTH isIn walls then [(p,"South")] else []
+                            ]
+
+            fun pr ((x,y), s) = concat ["((", i2s x, ",", i2s y,"), ", s, ")"]
+
+        in plist (rev(map pr (List.concat (map pelem l))))
+        end
+
+
 end
 
 (*fun doit n m = Mosml.time(fn s => ignore(make n m s)) NONE;
