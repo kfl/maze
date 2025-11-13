@@ -42,10 +42,12 @@ struct
     fun union s1 s2 =
         let val r1 = findRoot s1
             val r2 = findRoot s2
-            val n1 = size r1
-            val n2 = size r2
-            val n = n1 + n2
-        in if n1 > n2 then setRoot n r1 r2
-           else setRoot n r2 r1
+        in if r1 = r2 then ()
+           else let val n1 = size r1
+                    val n2 = size r2
+                    val n = n1 + n2
+                in if n1 > n2 then setRoot n r1 r2
+                   else setRoot n r2 r1
+                end
         end
 end
