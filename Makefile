@@ -68,9 +68,6 @@ test: $(UOS) $(TEST_UIS) $(TEST_UOS)
 	@echo "Running array2 tests..."
 	@echo 'load "Marray2"; use "testarray2.sml";' | mosml -P full -quietdec
 
-#### Interactive toplevel with modules loaded
-repl: $(UOS)
-	$(MOSMLL) -P full
 
 # Suffix rules for compilation (only used if rules below don't apply)
 .SUFFIXES :

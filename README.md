@@ -44,7 +44,7 @@ The result is a perfect maze (one with exactly one path between any two cells).
 
 ## Building
 
-This project uses Moscow ML and follows the recommended Moscow ML Makefile conventions.
+The `Makefile` for this project uses Moscow ML.
 
 ### Prerequisites
 
@@ -61,9 +61,6 @@ make test
 
 # Clean build artifacts
 make clean
-
-# Start interactive REPL with modules loaded
-make repl
 ```
 
 ## Usage
@@ -193,12 +190,6 @@ Sample results (n=100,000 operations):
 
 **UnionFindA** is the fastest implementation, about 17% faster than UnionFind3 and 32-54% faster than other implementations!
 
-## File History
-
-This code appears to be from 2012 based on file timestamps. The implementation has been updated with:
-- Modern Moscow ML Makefile conventions
-- Automated tests with correctness checking
-- Performance benchmarks
 
 ## License
 
