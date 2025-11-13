@@ -183,14 +183,14 @@ Sample results (n=100,000 operations):
 
 | Implementation | Mean [ms] | Relative |
 |:---|---:|---:|
-| UnionFind (path compression) | 184.0 ± 2.9 | 1.41 ± 0.04 |
-| UnionFind1 (pair ref, path compression) | 198.7 ± 4.1 | 1.52 ± 0.05 |
-| UnionFind2 (single root ref) | 164.6 ± 3.0 | 1.26 ± 0.04 |
-| UnionFind3 (double ref, union by size) | 130.7 ± 3.3 | **1.00** ⭐ |
-| UnionFind4 (union by rank) | 179.4 ± 3.9 | 1.37 ± 0.05 |
-| UnionFindA (array-based, union by size) | 133.0 ± 2.3 | **1.02 ± 0.03** ⭐ |
+| UnionFind (path compression) | 178.9 ± 4.4 | 1.54 ± 0.05 |
+| UnionFind1 (pair ref, path compression) | 170.5 ± 7.4 | 1.46 ± 0.07 |
+| UnionFind2 (single root ref) | 158.3 ± 3.6 | 1.36 ± 0.04 |
+| UnionFind3 (double ref, union by size) | 136.5 ± 2.5 | 1.17 ± 0.03 |
+| UnionFind4 (union by rank) | 153.2 ± 4.2 | 1.32 ± 0.04 |
+| UnionFindA (array-based, union by size) | 116.5 ± 1.9 | **1.00** ⭐ |
 
-**UnionFind3** and **UnionFindA** are virtually tied for fastest - both about 25-52% faster than other implementations!
+**UnionFindA** is the fastest implementation, about 17% faster than UnionFind3 and 32-54% faster than other implementations!
 
 ## File History
 
