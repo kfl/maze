@@ -21,8 +21,7 @@ struct
                     infix 9 sub
                     val sp = sets sub p
                     val sq = sets sub q
-                in  if UF.equal(sp, sq) then ()
-                    else UF.union sp sq
+                in  UF.union sp sq
                 end
 
             fun conn n conns =
@@ -31,19 +30,21 @@ struct
                     sets
                 end
 
-            val sets = conn n ls
-
             (* Verify correctness *)
-            fun verify [] = true
-              | verify ((p,q)::rest) =
+            fun verify sets [] = true
+              | verify sets ((p,q)::rest) =
                 let val sp = Vector.sub(sets, p)
                     val sq = Vector.sub(sets, q)
-                in if UF.equal(sp, sq) then verify rest
+                in if UF.equal(sp, sq) then verify sets rest
                    else (print ("ERROR: " ^ Int.toString p ^ " and " ^
                                 Int.toString q ^ " should be connected but aren't!\n");
                          false)
                 end
-            val correct = verify ls
+
+            val (sets, correct) = Mosml.time (fn () =>
+                let val sets = conn n ls
+                in (sets, verify sets ls)
+                end) ()
         in  if correct then
                 print ("Successfully benchmarked " ^ Int.toString n ^
                        " union operations with " ^ Int.toString n ^ " sets\n")
@@ -75,23 +76,23 @@ struct
 
             fun conn n conns =
                 let val bs = UF.base n
-                    fun connect (p,q) =
-                        if UF.equal bs (p, q) then ()
-                        else UF.union bs p q
+                    fun connect (p,q) = UF.union bs p q
                 in  List.app connect conns;
                     bs
                 end
 
-            val bs = conn n ls
-
             (* Verify correctness *)
-            fun verify [] = true
-              | verify ((p,q)::rest) =
-                if UF.equal bs (p, q) then verify rest
+            fun verify bs [] = true
+              | verify bs ((p,q)::rest) =
+                if UF.equal bs (p, q) then verify bs rest
                 else (print ("ERROR: " ^ Int.toString p ^ " and " ^
                             Int.toString q ^ " should be connected but aren't!\n");
                      false)
-            val correct = verify ls
+
+            val (bs, correct) = Mosml.time (fn () =>
+                let val bs = conn n ls
+                in (bs, verify bs ls)
+                end) ()
         in  if correct then
                 print ("Successfully benchmarked " ^ Int.toString n ^
                        " union operations with " ^ Int.toString n ^ " sets\n")
