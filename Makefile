@@ -63,7 +63,7 @@ benchmark: bench
 #### Run tests interactively (using 'use' to load source directly)
 test: $(UOS) $(TEST_UIS) $(TEST_UOS)
 	@echo "Running union-find tests..."
-	@echo 'load "Random"; use "UnionFind.sml"; use "testunionfind.sml";' | mosml -P full -quietdec
+	@echo 'load "Random"; load "UnionFind"; open UnionFind; use "testunionfind.sml";' | mosml -P full -quietdec
 	@echo ""
 	@echo "Running array2 tests..."
 	@echo 'load "Marray2"; use "testarray2.sml";' | mosml -P full -quietdec
