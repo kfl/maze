@@ -26,13 +26,15 @@ struct
         fun union (bs as BS {idents, ranks}) i j =
             let val ri = findRoot bs i
                 val rj = findRoot bs j
-                val ni = ranks sub ri
-                val nj = ranks sub rj
-                val n  = ni + nj
-                fun setRoot r1 r2 = (Array.update(idents, r2, r1);
-                                     Array.update(ranks,  r1, n))
-            in  if ni < nj then setRoot rj ri
-                else            setRoot ri rj
+            in  if ri = rj then ()
+                else let val ni = ranks sub ri
+                         val nj = ranks sub rj
+                         val n  = ni + nj
+                         fun setRoot r1 r2 = (Array.update(idents, r2, r1);
+                                              Array.update(ranks,  r1, n))
+                     in  if ni < nj then setRoot rj ri
+                         else            setRoot ri rj
+                     end
             end
     end
 end

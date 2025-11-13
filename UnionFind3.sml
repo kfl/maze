@@ -30,7 +30,7 @@ struct
     fun union s1 s2 =
             let val r1 = findRoot s1
                 val r2 = findRoot s2
-            in if r1 = r2 then ()
+            in if r1 = r2 orelse !r1 = !r2 then ()
                else let val n1 = root r1
                         val n2 = root r2
                         val n = n1 + n2
