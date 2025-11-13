@@ -106,7 +106,7 @@ distclean: clean
 ### DO NOT DELETE THIS LINE
 UnionFind.uo: UnionFind.ui
 Main.uo: Maze.uo
-uf.uo: uf.ui
+uf.uo: uf.ui UnionFind3.uo
 Simpset.uo: Simpset.ui
 Wallset.uo: Wallset.ui
 Maze.uo: Simpset.ui uf.ui

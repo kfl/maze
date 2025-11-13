@@ -7,7 +7,7 @@ struct
 
     type set = set
 
-    fun set nelems = ref(ROOT(ref nelems))
+    fun set () = ref(ROOT(ref 1))
 
     fun findRoot (r as ref(ROOT _)) = r
       | findRoot s =

@@ -1,10 +1,10 @@
 signature uf =
 sig
-    type set 
+    type set
     val set   : unit -> set
-    val card  : set -> int
+    val size  : set -> int
     val union : set -> set -> unit
-    val equal : set * set -> bool	
+    val equal : set * set -> bool
 end
 
 (* 

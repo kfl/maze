@@ -6,8 +6,8 @@ use "UnionFind3.sml"; load"Random";
 use "UnionFind4.sml"; load"Random";
 
 *)
- val s2 = set 1;
- val s1 = set 1;
+ val s2 = set();
+ val s1 = set();
  union s1 s2;
  equal(s1,s2);
  (s1,s2);
@@ -18,9 +18,9 @@ fun tab (n, f) =
     in  if n<0 then raise Size else rev(loop 0 []) 
     end
 
-fun bench n = 
-    let val l = List.tabulate(n, fn _ => set 1) 
-    in Mosml.time (foldl (fn(s1,s2) => (union s1 s2 ; s2)) (set 1)) l 
+fun bench n =
+    let val l = List.tabulate(n, fn _ => set())
+    in Mosml.time (foldl (fn(s1,s2) => (union s1 s2 ; s2)) (set())) l
     end;
 
 val samp = [(3,4), (4,9), (8,0), (2,3), (5,6), (2,9), (5,9), (7,3), (4,8),
@@ -39,7 +39,7 @@ fun connect sets (p,q) =
 	
 
 fun conn n conns =
-    let val sets = Vector.tabulate(n,fn _ => set 1)
+    let val sets = Vector.tabulate(n,fn _ => set())
     in  List.app (connect sets) conns;
 	sets
     end

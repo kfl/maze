@@ -6,7 +6,7 @@ struct
 
     type set = pair
 
-    fun set n = ref(ref 1, ref NIL)
+    fun set () = ref(ref 1, ref NIL)
 
     fun findRoot (r as ref (_, ref NIL)) = r
       | findRoot s =

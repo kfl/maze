@@ -24,6 +24,7 @@ The result is a perfect maze (one with exactly one path between any two cells).
 
 - **`uf.sml/uf.sig`** - Union-Find data structure
   - Efficient disjoint-set implementation with path compression
+  - Implementation using UnionFind3 (double ref with union by size)
   - Used to track connected components during maze generation
 
 - **`Simpset.sml/Simpset.sig`** - Simple set for tracking wall directions

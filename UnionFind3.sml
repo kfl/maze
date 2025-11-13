@@ -6,7 +6,7 @@ struct
 
     type set = set
 
-    fun set n = ref(ref(ROOT n))
+    fun set () = ref(ref(ROOT 1))
 
     fun findRoot (r as ref(ref(ROOT _))) = r
       | findRoot (ptr as ref(ref(PTR next))) =
@@ -20,6 +20,8 @@ struct
             raise Fail"Somthing impossible has happened in UnionFind.root"
 
     fun rank s = root(findRoot s)
+
+    val size = rank
 
     fun equal (i, j) = !(findRoot i) = !(findRoot j)
 

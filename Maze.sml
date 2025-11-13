@@ -56,7 +56,7 @@ struct
 		    if uf.equal(s1, s2) then ()
 		    else (uf.union s1 s2;
 			  ws := Simpset.add(!ws, wall_id);
-			  if uf.card s1 = numcells then raise STOP
+			  if uf.size s1 = numcells then raise STOP
 			  else ())
 		end
 	in  Array.app prWall walls handle STOP => ()

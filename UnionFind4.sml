@@ -7,7 +7,7 @@ struct
 
     type set = set
 
-    fun set _ = ref(ROOT 1)
+    fun set () = ref(ROOT 1)
 
     fun findRoot (r as ref(ROOT _))     = r
       | findRoot (ptr as ref(PTR next)) =

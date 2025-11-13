@@ -4,7 +4,7 @@
 (* Functor for benchmarking set-based union-find implementations *)
 functor BenchSetBased(UF : sig
                           type set
-                          val set   : int -> set
+                          val set   : unit -> set
                           val union : set -> set -> unit
                           val equal : set * set -> bool
                       end
@@ -25,7 +25,7 @@ struct
                 end
 
             fun conn n conns =
-                let val sets = Vector.tabulate(n, fn _ => UF.set 1)
+                let val sets = Vector.tabulate(n, fn _ => UF.set())
                 in  List.app (connect sets) conns;
                     sets
                 end

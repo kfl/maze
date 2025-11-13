@@ -23,7 +23,7 @@ struct
 
    type set = set
 
-   fun set nelems = (ref nelems, ref NULL)
+   fun set () = (ref 1, ref NULL)
 
    fun equal (s1, s2) = findRoot s1 = findRoot s2
 
