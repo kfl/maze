@@ -1,8 +1,7 @@
 # Makefile for Moscow ML Maze project
-# Following Moscow ML recommended practices
 
 # Compiler and tools
-MOSMLHOME = $(HOME)/mosml
+MOSMLHOME = $(HOME)/projects/mosml
 MOSMLTOOLS = camlrunm $(MOSMLHOME)/tools
 MOSMLC = mosmlc -c -liberal
 MOSMLL = mosmlc
@@ -10,7 +9,7 @@ MOSMLDEP = $(MOSMLTOOLS)/mosmldep
 CUTDEPS = $(MOSMLTOOLS)/cutdeps
 
 # Units for dependency tracking
-UNITS = -structure Simpset uf Maze
+MAZE_UNITS = -structure Simpset uf Maze Main
 
 # Source files
 SIGS = Simpset.sig uf.sig
@@ -30,9 +29,48 @@ TEST_UOS = $(TEST_SRCS:.sml=.uo)
 # Default target
 all: maze
 
-# Build executable
-maze: $(UOS) $(MAIN)
-	$(MOSMLL) -structure -o maze Simpset.ui uf.ui Maze.ui $(MAIN)
+#### Build maze executable
+maze: Simpset.uo uf.uo Maze.uo Main.uo
+	$(MOSMLL) Simpset.uo uf.uo Maze.uo Main.uo -o $@
+
+
+#### Benchmarking of different union-find implementations
+# List of (name:description) pairs (using _ as placeholder for spaces in descriptions)
+BENCH_SPECS = \
+  UnionFind:path_compression \
+  UnionFind1:pair_ref,_path_compression \
+  UnionFind2:single_root_ref \
+  UnionFind3:double_ref,_union_by_size \
+  UnionFind4:union_by_rank \
+  UnionFindA:array-based,_union_by_size
+
+# Extract .uo files from specs
+BENCH_UOS = $(foreach spec,$(BENCH_SPECS),$(firstword $(subst :, ,$(spec))).uo)
+
+bench: $(BENCH_UOS) bench.sml
+	@echo "Building benchmark executable..."
+	@$(MOSMLL) $(BENCH_UOS) -toplevel bench.sml -o bench
+
+# Benchmark union-find implementations with hyperfine
+benchmark: bench
+	@echo "Benchmarking union-find implementations with n=100000..."
+	@echo ""
+	hyperfine --warmup 3 --export-markdown benchmark_results.md \
+		$(foreach spec,$(BENCH_SPECS),--command-name "$(firstword $(subst :, ,$(spec))) ($(subst _, ,$(lastword $(subst :, ,$(spec)))))" './bench $(firstword $(subst :, ,$(spec))) 100000')
+
+
+
+#### Run tests interactively (using 'use' to load source directly)
+test: $(UOS) $(TEST_UIS) $(TEST_UOS)
+	@echo "Running union-find tests..."
+	@echo 'load "Random"; use "UnionFind.sml"; use "testunionfind.sml";' | mosml -P full -quietdec
+	@echo ""
+	@echo "Running array2 tests..."
+	@echo 'load "Marray2"; use "testarray2.sml";' | mosml -P full -quietdec
+
+#### Interactive toplevel with modules loaded
+repl: $(UOS)
+	$(MOSMLL) -P full
 
 # Suffix rules for compilation (only used if rules below don't apply)
 .SUFFIXES :
@@ -44,49 +82,34 @@ maze: $(UOS) $(MAIN)
 .sml.uo:
 	$(MOSMLC) $<
 
-# Run tests interactively (using 'use' to load source directly)
-test: $(UOS) $(TEST_UIS) $(TEST_UOS)
-	@echo "Running union-find tests..."
-	@echo 'load "Random"; use "UnionFind.sml"; use "testunionfind.sml";' | mosml -P full -quietdec
-	@echo ""
-	@echo "Running array2 tests..."
-	@echo 'load "Marray2"; use "testarray2.sml";' | mosml -P full -quietdec
-
-# Interactive toplevel with modules loaded
-repl: $(UOS)
-	$(MOSMLL) -P full
-
-# Automatic dependency generation
+# Automatic dependency generation, broken
 depend:
+	@echo "Ups, currently broken, there should be a backup in Makefile.bak"
 	rm -f Makefile.bak
 	mv Makefile Makefile.bak
 	$(CUTDEPS) < Makefile.bak > Makefile
-	$(MOSMLDEP) $(UNITS) >> Makefile
+	$(MOSMLDEP) $(MAZE_UNITS) >> Makefile
 
 # Clean targets
 clean:
-	rm -f $(UIS) $(UOS) $(TEST_UIS) $(TEST_UOS)
-	rm -f maze
+	rm -f *.ui *.uo
+	rm -f maze bench
+	rm -f benchmark_results.md
 	rm -f *~ *.bak
 
 distclean: clean
 	rm -f *.ui *.uo
 	rm -f maze
 
-.PHONY: all depend test repl clean distclean
+.PHONY: all depend test repl bench benchmark clean distclean
 
 ### DO NOT DELETE THIS LINE
-Simpset.ui: Simpset.sig
-	$(MOSMLC) -structure Simpset.sig
-Simpset.uo: Simpset.sml Simpset.ui
-	$(MOSMLC) -structure Simpset.sml
-uf.ui: uf.sig
-	$(MOSMLC) -structure uf.sig
-uf.uo: uf.sml uf.ui
-	$(MOSMLC) -structure uf.sml
-Maze.uo: Maze.sml Simpset.uo uf.uo
-	$(MOSMLC) -structure Simpset.ui uf.ui Maze.sml
-Marray2.ui: Marray2.sig
-	$(MOSMLC) Marray2.sig
-Marray2.uo: Marray2.sml Marray2.ui
-	$(MOSMLC) Marray2.sml
+UnionFind.uo: UnionFind.ui
+Main.uo: Maze.uo
+uf.uo: uf.ui
+Simpset.uo: Simpset.ui
+Wallset.uo: Wallset.ui
+Maze.uo: Simpset.ui uf.ui
+Marray2.uo: Marray2.ui
+UnionFindA.uo: UnionFindA.ui
+UnsafeArray.uo: UnsafeArray.ui

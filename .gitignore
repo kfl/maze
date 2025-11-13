@@ -1,3 +1,5 @@
 *.ui
 *.uo
-/maze
+benchmark_results.md
+maze
+bench

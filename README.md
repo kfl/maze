@@ -152,6 +152,46 @@ ColMajor test: PASSED
 All array2 tests completed successfully!
 ```
 
+## Benchmarking Union-Find Implementations
+
+The project includes six different union-find implementations for performance comparison.
+
+### Running Benchmarks
+
+You can benchmark individual implementations or run the full suite:
+
+```bash
+# Run a single implementation with n operations
+./bench UnionFind 100000
+
+# Run full benchmark suite with hyperfine
+make benchmark
+```
+
+The benchmark tool (`bench.sml`) uses SML functors to provide a uniform testing interface across different implementations. It performs n random union operations and verifies correctness.
+
+### Implementations
+
+- **UnionFind** - Path compression during find
+- **UnionFind1** - Pair ref with path compression
+- **UnionFind2** - Single root reference approach
+- **UnionFind3** - Double ref with union by size
+- **UnionFind4** - Union by rank with path compression
+- **UnionFindA** - Array-based with union by size
+
+Sample results (n=100,000 operations):
+
+| Implementation | Mean [ms] | Relative |
+|:---|---:|---:|
+| UnionFind (path compression) | 184.0 ± 2.9 | 1.41 ± 0.04 |
+| UnionFind1 (pair ref, path compression) | 198.7 ± 4.1 | 1.52 ± 0.05 |
+| UnionFind2 (single root ref) | 164.6 ± 3.0 | 1.26 ± 0.04 |
+| UnionFind3 (double ref, union by size) | 130.7 ± 3.3 | **1.00** ⭐ |
+| UnionFind4 (union by rank) | 179.4 ± 3.9 | 1.37 ± 0.05 |
+| UnionFindA (array-based, union by size) | 133.0 ± 2.3 | **1.02 ± 0.03** ⭐ |
+
+**UnionFind3** and **UnionFindA** are virtually tied for fastest - both about 25-52% faster than other implementations!
+
 ## File History
 
 This code appears to be from 2012 based on file timestamps. The implementation has been updated with:
